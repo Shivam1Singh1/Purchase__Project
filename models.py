@@ -1,7 +1,3 @@
-"""
-Database models for Purchase Request & Approval System
-Following SOLID principles with clear separation of concerns
-"""
 from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime
 from enum import Enum
@@ -10,17 +6,12 @@ db = SQLAlchemy()
 
 
 class RequestStatus(Enum):
-    """Enum for request status - type-safe approach"""
     PENDING = "Pending"
     APPROVED = "Approved"
     REJECTED = "Rejected"
 
 
 class ItemMaster(db.Model):
-    """
-    Item Master table storing available items with their rates
-    Single Responsibility: Manages item catalog
-    """
     __tablename__ = 'item_master'
 
     id = db.Column(db.Integer, primary_key=True)
@@ -40,10 +31,6 @@ class ItemMaster(db.Model):
 
 
 class PurchaseRequest(db.Model):
-    """
-    Purchase Request table storing request header information
-    Single Responsibility: Manages purchase request lifecycle
-    """
     __tablename__ = 'purchase_request'
 
     id = db.Column(db.Integer, primary_key=True)
@@ -60,12 +47,10 @@ class PurchaseRequest(db.Model):
                            lazy=True, cascade='all, delete-orphan')
 
     def calculate_total(self):
-        """Calculate total amount from all items"""
         self.total_amount = sum(item.total_price for item in self.items)
         return self.total_amount
 
     def to_dict(self, include_items=True):
-        """Convert model to dictionary for JSON serialization"""
         result = {
             'id': self.id,
             'employee_name': self.employee_name,
@@ -84,10 +69,6 @@ class PurchaseRequest(db.Model):
 
 
 class PurchaseRequestItem(db.Model):
-    """
-    Purchase Request Items table storing line items
-    Single Responsibility: Manages individual items in a request
-    """
     __tablename__ = 'purchase_request_item'
 
     id = db.Column(db.Integer, primary_key=True)
@@ -105,12 +86,10 @@ class PurchaseRequestItem(db.Model):
     item = db.relationship('ItemMaster', backref='purchase_items')
 
     def calculate_total_price(self):
-        """Calculate total price for this line item"""
         self.total_price = self.quantity * self.rate
         return self.total_price
 
     def to_dict(self):
-        """Convert model to dictionary for JSON serialization"""
         return {
             'id': self.id,
             'item_id': self.item_id,

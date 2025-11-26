@@ -1,8 +1,3 @@
-"""
-Purchase Request & Approval System - Flask API
-Following SOLID, DRY, KISS, YAGNI principles
-OWASP security best practices applied
-"""
 from flask import Flask, request, jsonify, render_template
 from flask_cors import CORS
 from models import db, ItemMaster, PurchaseRequest, PurchaseRequestItem, RequestStatus
@@ -22,10 +17,7 @@ db.init_app(app)
 
 
 def validate_request_data(data, required_fields):
-    """
-    DRY principle: Centralized validation logic
-    Security: Input validation to prevent injection attacks
-    """
+
     missing_fields = [field for field in required_fields if field not in data]
     if missing_fields:
         return False, f"Missing required fields: {', '.join(missing_fields)}"
@@ -33,7 +25,6 @@ def validate_request_data(data, required_fields):
 
 
 def init_sample_data():
-    """Initialize database with sample items for testing"""
     if ItemMaster.query.count() == 0:
         sample_items = [
             ItemMaster(name="Laptop", rate=50000.00, description="Dell Latitude 5420"),
@@ -53,16 +44,11 @@ def init_sample_data():
 
 @app.route('/')
 def index():
-    """Serve the main HTML page"""
     return render_template('index.html')
 
 
 @app.route('/api/items', methods=['GET'])
 def get_items():
-    """
-    Get all available items from item master
-    Response: List of items with id, name, rate
-    """
     try:
         items = ItemMaster.query.all()
         return jsonify({
@@ -79,31 +65,7 @@ def get_items():
 
 @app.route('/api/requests', methods=['POST'])
 def create_request():
-    """
-    Create a new purchase request with multiple items
-
-    Request Body Example:
-    {
-        "employee_name": "John Doe",
-        "remarks": "Office supplies needed",
-        "items": [
-            {"item_id": 1, "quantity": 2},
-            {"item_id": 2, "quantity": 5}
-        ]
-    }
-
-    Response Example:
-    {
-        "success": true,
-        "data": {
-            "id": 1,
-            "employee_name": "John Doe",
-            "total_amount": 102500.00,
-            "status": "Pending",
-            ...
-        }
-    }
-    """
+ 
     try:
         data = request.get_json()
 
@@ -189,16 +151,7 @@ def create_request():
 
 @app.route('/api/requests', methods=['GET'])
 def get_all_requests():
-    """
-    Get all purchase requests
 
-    Response Example:
-    {
-        "success": true,
-        "data": [...],
-        "count": 5
-    }
-    """
     try:
         requests = PurchaseRequest.query.order_by(
             PurchaseRequest.request_date.desc()
@@ -219,19 +172,7 @@ def get_all_requests():
 
 @app.route('/api/requests/<int:request_id>', methods=['GET'])
 def get_request(request_id):
-    """
-    Get a single purchase request by ID
-
-    Response Example:
-    {
-        "success": true,
-        "data": {
-            "id": 1,
-            "employee_name": "John Doe",
-            ...
-        }
-    }
-    """
+ 
     try:
         purchase_request = PurchaseRequest.query.get(request_id)
 
@@ -255,22 +196,7 @@ def get_request(request_id):
 
 @app.route('/api/requests/<int:request_id>/approve', methods=['POST'])
 def approve_request(request_id):
-    """
-    Approve a purchase request
 
-    Request Body Example:
-    {
-        "manager_name": "Jane Smith",
-        "remarks": "Approved for office use"
-    }
-
-    Response Example:
-    {
-        "success": true,
-        "message": "Request approved successfully",
-        "data": {...}
-    }
-    """
     try:
         data = request.get_json()
 
@@ -318,22 +244,7 @@ def approve_request(request_id):
 
 @app.route('/api/requests/<int:request_id>/reject', methods=['POST'])
 def reject_request(request_id):
-    """
-    Reject a purchase request
 
-    Request Body Example:
-    {
-        "manager_name": "Jane Smith",
-        "remarks": "Budget constraints"
-    }
-
-    Response Example:
-    {
-        "success": true,
-        "message": "Request rejected successfully",
-        "data": {...}
-    }
-    """
     try:
         data = request.get_json()
 

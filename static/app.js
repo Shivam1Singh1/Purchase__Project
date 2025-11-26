@@ -1,9 +1,3 @@
-/**
- * Purchase Request & Approval System - Frontend JavaScript
- * Using Fetch API for AJAX calls (no page reload)
- * Following clean code principles
- */
-
 const API_BASE_URL = "http://localhost:5000/api";
 
 // Global state
