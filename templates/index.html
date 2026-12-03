@@ -2,497 +2,885 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Purchase Request & Approval System</title>
-    <style>
-      * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-      }
-
-      body {
-        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        min-height: 100vh;
-        padding: 20px;
-      }
-
-      .container {
-        max-width: 1400px;
-        margin: 0 auto;
-        background: white;
-        border-radius: 10px;
-        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
-        overflow: hidden;
-      }
-
-      .header {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: white;
-        padding: 30px;
-        text-align: center;
-      }
-
-      .header h1 {
-        font-size: 2em;
-        margin-bottom: 10px;
-      }
-
-      .header p {
-        font-size: 1.1em;
-        opacity: 0.9;
-      }
-
-      .content {
-        padding: 30px;
-      }
-
-      .tabs {
-        display: flex;
-        gap: 10px;
-        margin-bottom: 30px;
-        border-bottom: 2px solid #e0e0e0;
-      }
-
-      .tab-btn {
-        padding: 12px 30px;
-        background: transparent;
-        border: none;
-        font-size: 1em;
-        cursor: pointer;
-        color: #666;
-        transition: all 0.3s;
-        border-bottom: 3px solid transparent;
-      }
-
-      .tab-btn.active {
-        color: #667eea;
-        border-bottom-color: #667eea;
-        font-weight: 600;
-      }
-
-      .tab-content {
-        display: none;
-      }
-
-      .tab-content.active {
-        display: block;
-        animation: fadeIn 0.3s;
-      }
-
-      @keyframes fadeIn {
-        from {
-          opacity: 0;
-          transform: translateY(10px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      }
-
-      .form-group {
-        margin-bottom: 20px;
-      }
-
-      label {
-        display: block;
-        margin-bottom: 8px;
-        font-weight: 600;
-        color: #333;
-      }
-
-      input,
-      textarea,
-      select {
-        width: 100%;
-        padding: 12px;
-        border: 2px solid #e0e0e0;
-        border-radius: 6px;
-        font-size: 1em;
-        transition: border-color 0.3s;
-      }
-
-      input:focus,
-      textarea:focus,
-      select:focus {
-        outline: none;
-        border-color: #667eea;
-      }
-
-      textarea {
-        resize: vertical;
-        min-height: 80px;
-      }
-
-      .items-section {
-        background: #f8f9fa;
-        padding: 20px;
-        border-radius: 8px;
-        margin-bottom: 20px;
-      }
-
-      .items-section h3 {
-        margin-bottom: 15px;
-        color: #333;
-      }
-
-      .item-row {
-        display: grid;
-        grid-template-columns: 2fr 1fr auto;
-        gap: 10px;
-        margin-bottom: 10px;
-        align-items: end;
-      }
-
-      .btn {
-        padding: 12px 25px;
-        border: none;
-        border-radius: 6px;
-        font-size: 1em;
-        cursor: pointer;
-        transition: all 0.3s;
-        font-weight: 600;
-      }
-
-      .btn-primary {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: white;
-      }
-
-      .btn-primary:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
-      }
-
-      .btn-success {
-        background: #28a745;
-        color: white;
-      }
-
-      .btn-success:hover {
-        background: #218838;
-      }
-
-      .btn-danger {
-        background: #dc3545;
-        color: white;
-      }
-
-      .btn-danger:hover {
-        background: #c82333;
-      }
-
-      .btn-secondary {
-        background: #6c757d;
-        color: white;
-      }
-
-      .btn-secondary:hover {
-        background: #5a6268;
-      }
-
-      .btn-small {
-        padding: 8px 15px;
-        font-size: 0.9em;
-      }
-
-      .table-container {
-        overflow-x: auto;
-      }
-
-      table {
-        width: 100%;
-        border-collapse: collapse;
-        margin-top: 20px;
-      }
-
-      th,
-      td {
-        padding: 15px;
-        text-align: left;
-        border-bottom: 1px solid #e0e0e0;
-      }
-
-      th {
-        background: #f8f9fa;
-        font-weight: 600;
-        color: #333;
-      }
-
-      tr:hover {
-        background: #f8f9fa;
-      }
-
-      .status-badge {
-        padding: 6px 12px;
-        border-radius: 20px;
-        font-size: 0.85em;
-        font-weight: 600;
-        display: inline-block;
-      }
-
-      .status-pending {
-        background: #fff3cd;
-        color: #856404;
-      }
-
-      .status-approved {
-        background: #d4edda;
-        color: #155724;
-      }
-
-      .status-rejected {
-        background: #f8d7da;
-        color: #721c24;
-      }
-
-      .alert {
-        padding: 15px 20px;
-        border-radius: 6px;
-        margin-bottom: 20px;
-        animation: slideDown 0.3s;
-      }
-
-      @keyframes slideDown {
-        from {
-          opacity: 0;
-          transform: translateY(-10px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      }
-
-      .alert-success {
-        background: #d4edda;
-        color: #155724;
-        border: 1px solid #c3e6cb;
-      }
-
-      .alert-error {
-        background: #f8d7da;
-        color: #721c24;
-        border: 1px solid #f5c6cb;
-      }
-
-      .action-buttons {
-        display: flex;
-        gap: 10px;
-      }
-
-      .modal {
-        display: none;
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(0, 0, 0, 0.5);
-        z-index: 1000;
-        align-items: center;
-        justify-content: center;
-      }
-
-      .modal.active {
-        display: flex;
-      }
-
-      .modal-content {
-        background: white;
-        padding: 30px;
-        border-radius: 10px;
-        max-width: 600px;
-        width: 90%;
-        max-height: 80vh;
-        overflow-y: auto;
-        animation: zoomIn 0.3s;
-      }
-
-      @keyframes zoomIn {
-        from {
-          transform: scale(0.9);
-          opacity: 0;
-        }
-        to {
-          transform: scale(1);
-          opacity: 1;
-        }
-      }
-
-      .modal-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 20px;
-      }
-
-      .modal-header h2 {
-        color: #333;
-      }
-
-      .close-btn {
-        background: none;
-        border: none;
-        font-size: 1.5em;
-        cursor: pointer;
-        color: #666;
-      }
-
-      .item-detail {
-        background: #f8f9fa;
-        padding: 10px;
-        margin: 5px 0;
-        border-radius: 5px;
-        display: flex;
-        justify-content: space-between;
-      }
-
-      .loading {
-        text-align: center;
-        padding: 20px;
-        color: #666;
-      }
-
-      @media (max-width: 768px) {
-        .item-row {
-          grid-template-columns: 1fr;
-        }
-
-        .action-buttons {
-          flex-direction: column;
-        }
-
-        .tabs {
-          flex-direction: column;
-        }
-      }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- Kept in step with --bg by theme.js. -->
+    <meta name="theme-color" content="#f3efe9" />
+    <meta
+      name="description"
+      content="Raise purchase requests against a catalogue of items and route them through approval."
+    />
+    <title>Purchase Requests &middot; Procurement Console</title>
+    <link
+      rel="icon"
+      href="{{ url_for('static', filename='favicon.svg') }}"
+      type="image/svg+xml"
+    />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+    <!-- Ahead of the body and not deferred, so the theme lands before paint. -->
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
   </head>
   <body>
-    <div class="container">
-      <div class="header">
-        <h1>Purchase Request & Approval System</h1>
-        <p>Streamline your procurement process</p>
-      </div>
+    <!-- Icon sprite: defined once, referenced with <use>. -->
+    <svg class="sprite" width="0" height="0" aria-hidden="true">
+      <defs>
+        <symbol id="icon-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="9" cy="20" r="1.4" /><circle cx="18" cy="20" r="1.4" />
+          <path d="M2 3h2.2l2.6 12.2h11.4L21 7H6" />
+        </symbol>
+        <symbol id="icon-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+        </symbol>
+        <symbol id="icon-inbox" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7" />
+          <path d="M3 12l2.4-7.2A2 2 0 0 1 7.3 3.5h9.4a2 2 0 0 1 1.9 1.3L21 12h-5l-1.2 2.4H9.2L8 12H3Z" />
+        </symbol>
+        <symbol id="icon-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 5v14M5 12h14" />
+        </symbol>
+        <symbol id="icon-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" /><path d="M10 11v5M14 11v5" />
+        </symbol>
+        <symbol id="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+          <circle cx="12" cy="12" r="3" />
+        </symbol>
+        <symbol id="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 6 9 17l-5-5" />
+        </symbol>
+        <symbol id="icon-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </symbol>
+        <symbol id="icon-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z" />
+        </symbol>
+        <symbol id="icon-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.5 2" />
+        </symbol>
+        <symbol id="icon-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2 2 7l10 5 10-5-10-5Z" /><path d="M2 12l10 5 10-5" /><path d="M2 17l10 5 10-5" />
+        </symbol>
+        <symbol id="icon-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" />
+        </symbol>
+        <symbol id="icon-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 1 1-3-6.7" /><path d="M21 4v5h-5" />
+        </symbol>
+        <symbol id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4.2" />
+          <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4 7 7M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6" />
+        </symbol>
+        <symbol id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.5 14.3A8.6 8.6 0 1 1 9.7 3.5a6.9 6.9 0 0 0 10.8 10.8Z" />
+        </symbol>
+        <!-- Half-filled disc: the usual shorthand for "follow the system". -->
+        <symbol id="icon-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none" />
+        </symbol>
+        <symbol id="icon-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" />
+          <path d="M10 8l-4 4 4 4M6 12h9" />
+        </symbol>
+        <symbol id="icon-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="8" cy="15" r="4" />
+          <path d="M11 12 20 3M17.5 5.5 20 8M15 8l2 2" />
+        </symbol>
+        <symbol id="icon-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4.5" y="10.5" width="15" height="10" rx="2" />
+          <path d="M8.5 10.5V7a3.5 3.5 0 0 1 7 0v3.5" />
+        </symbol>
+        <symbol id="icon-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 9l6 6 6-6" />
+        </symbol>
+        <symbol id="icon-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7" /><path d="m20 20-4.3-4.3" />
+        </symbol>
+        <symbol id="icon-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v12M7.5 10.5 12 15l4.5-4.5" /><path d="M4 20h16" />
+        </symbol>
+        <symbol id="icon-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 19V5M6 11l6-6 6 6" />
+        </symbol>
+      </defs>
+    </svg>
 
-      <div class="content">
-        <!-- Tabs -->
-        <div class="tabs">
-          <button class="tab-btn active" onclick="switchTab('employee')">
-            Employee - Create Request
-          </button>
-          <button class="tab-btn" onclick="switchTab('manager')">
-            Manager - Approve/Reject
-          </button>
+    <header class="topbar">
+      <div class="topbar__inner">
+        <div class="brand">
+          <span class="brand__mark" aria-hidden="true">
+            <svg><use href="#icon-cart" /></svg>
+          </span>
+          <span class="brand__text">
+            <span class="brand__title">Procurement Console</span>
+            <span class="brand__sub">Purchase requests &amp; approvals</span>
+          </span>
         </div>
+        <span class="topbar__spacer"></span>
+        <!-- Label and icon are set by theme.js, which owns the current mode. -->
+        <button class="theme-toggle" id="themeToggle" type="button">
+          <span class="theme-toggle__icon" aria-hidden="true">
+            <svg><use href="#icon-auto" /></svg>
+          </span>
+          <span class="theme-toggle__label">Auto</span>
+        </button>
+        <span class="topbar__status" id="connectionStatus">
+          <span class="dot" id="connectionDot" aria-hidden="true"></span>
+          <span id="connectionLabel">Connected</span>
+        </span>
 
-        <!-- Alert Container -->
-        <div id="alertContainer"></div>
+        <!-- Shown only once signed in; app.js owns the hidden state. -->
+        <div class="account" id="account" hidden>
+          <button
+            class="account__btn"
+            id="accountBtn"
+            type="button"
+            aria-haspopup="true"
+            aria-expanded="false"
+            aria-controls="accountMenu"
+          >
+            <span class="avatar avatar--sm" id="accountInitials" aria-hidden="true"></span>
+            <span class="account__text">
+              <span class="account__name" id="accountName"></span>
+              <span class="account__role" id="accountRole"></span>
+            </span>
+            <svg class="account__chevron" aria-hidden="true"><use href="#icon-chevron" /></svg>
+          </button>
 
-        <!-- Employee Tab -->
-        <div id="employeeTab" class="tab-content active">
-          <h2 style="margin-bottom: 20px; color: #333">
-            Create Purchase Request
-          </h2>
-          <form id="purchaseRequestForm">
-            <div class="form-group">
-              <label for="employeeName">Employee Name *</label>
-              <input
-                type="text"
-                id="employeeName"
-                required
-                placeholder="Enter your name"
-              />
-            </div>
-
-            <div class="form-group">
-              <label for="remarks">Remarks</label>
-              <textarea
-                id="remarks"
-                placeholder="Add any additional notes"
-              ></textarea>
-            </div>
-
-            <div class="items-section">
-              <h3>Select Items</h3>
-              <div id="itemsContainer">
-                <div class="item-row">
-                  <div class="form-group">
-                    <select class="item-select" required>
-                      <option value="">Select Item</option>
-                    </select>
-                  </div>
-                  <div class="form-group">
-                    <input
-                      type="number"
-                      class="item-quantity"
-                      min="1"
-                      value="1"
-                      required
-                      placeholder="Quantity"
-                    />
-                  </div>
-                  <button
-                    type="button"
-                    class="btn btn-danger btn-small"
-                    onclick="removeItemRow(this)"
-                  >
-                    Remove
-                  </button>
-                </div>
-              </div>
-              <button
-                type="button"
-                class="btn btn-secondary"
-                onclick="addItemRow()"
-              >
-                + Add Another Item
-              </button>
-            </div>
-
-            <button type="submit" class="btn btn-primary">
-              Submit Purchase Request
+          <div class="menu" id="accountMenu" role="menu" hidden>
+            <button class="menu__item" id="menuPassword" type="button" role="menuitem">
+              <svg aria-hidden="true"><use href="#icon-key" /></svg>
+              Change password
             </button>
-          </form>
-        </div>
-
-        <!-- Manager Tab -->
-        <div id="managerTab" class="tab-content">
-          <h2 style="margin-bottom: 20px; color: #333">Purchase Requests</h2>
-          <div class="loading" id="loading">Loading requests...</div>
-          <div class="table-container" id="requestsTable" style="display: none">
-            <table>
-              <thead>
-                <tr>
-                  <th>ID</th>
-                  <th>Employee</th>
-                  <th>Request Date</th>
-                  <th>Total Amount</th>
-                  <th>Status</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody id="requestsTableBody"></tbody>
-            </table>
+            <button class="menu__item" id="menuSignOut" type="button" role="menuitem">
+              <svg aria-hidden="true"><use href="#icon-logout" /></svg>
+              Sign out
+            </button>
           </div>
         </div>
       </div>
-    </div>
+    </header>
 
-    <!-- Request Details Modal -->
-    <div id="requestModal" class="modal">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h2>Request Details</h2>
-          <button class="close-btn" onclick="closeModal()">&times;</button>
+    <!-- ================= Sign in ================= -->
+    <!-- The only view available before authentication. -->
+    <main class="auth" id="authGate" hidden>
+      <form class="card auth__card" id="loginForm" novalidate>
+        <div class="card__head">
+          <span class="card__head-icon" aria-hidden="true">
+            <svg><use href="#icon-lock" /></svg>
+          </span>
+          <span>
+            <h1 class="card__title">Sign in</h1>
+            <span class="card__desc">Procurement Console</span>
+          </span>
         </div>
-        <div id="modalBody"></div>
+
+        <div class="card__body">
+          <div class="field">
+            <label class="field__label" for="loginUsername">
+              Username<span class="req" aria-hidden="true">*</span>
+            </label>
+            <input
+              class="input"
+              id="loginUsername"
+              name="username"
+              type="text"
+              maxlength="64"
+              autocomplete="username"
+              autocapitalize="none"
+              spellcheck="false"
+              aria-describedby="loginUsernameError"
+            />
+            <strong class="field__error" id="loginUsernameError" hidden></strong>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="loginPassword">
+              Password<span class="req" aria-hidden="true">*</span>
+            </label>
+            <input
+              class="input"
+              id="loginPassword"
+              name="password"
+              type="password"
+              maxlength="1024"
+              autocomplete="current-password"
+              aria-describedby="loginPasswordError"
+            />
+            <strong class="field__error" id="loginPasswordError" hidden></strong>
+          </div>
+
+          <strong class="field__error field__error--block" id="loginError" hidden></strong>
+
+          <div class="form-actions">
+            <button class="btn btn--primary btn--block" id="loginSubmit" type="submit">
+              <svg aria-hidden="true"><use href="#icon-lock" /></svg>
+              Sign in
+            </button>
+          </div>
+
+          <p class="auth__note">
+            Accounts are created by an administrator. Employees raise requests;
+            approvers also review and decide on them.
+          </p>
+        </div>
+      </form>
+    </main>
+
+    <main class="main" id="appShell" hidden>
+      <div class="page-head">
+        <span class="page-head__eyebrow">
+          <svg width="12" height="12" aria-hidden="true"><use href="#icon-layers" /></svg>
+          Internal procurement
+        </span>
+        <h1 class="page-head__title">
+          Request what you need, <em>approved in one pass</em>
+        </h1>
+        <p class="page-head__lede">
+          Build a request from the item catalogue and watch the total settle as
+          you go. Approvers review every line, then approve or decline with a
+          note attached to the record.
+        </p>
+      </div>
+
+      <div class="segmented" role="tablist" aria-label="Choose a view">
+        <button
+          class="segmented__btn"
+          id="tabEmployee"
+          role="tab"
+          type="button"
+          tabindex="0"
+          aria-selected="true"
+          aria-controls="panelEmployee"
+        >
+          <svg aria-hidden="true"><use href="#icon-pen" /></svg>
+          <span class="segmented__label" id="tabEmployeeLabel">New request</span>
+        </button>
+        <button
+          class="segmented__btn"
+          id="tabManager"
+          role="tab"
+          type="button"
+          tabindex="-1"
+          aria-selected="false"
+          aria-controls="panelManager"
+        >
+          <svg aria-hidden="true"><use href="#icon-inbox" /></svg>
+          <span class="segmented__label" id="tabManagerLabel">Approvals</span>
+        </button>
+        <button
+          class="segmented__btn"
+          id="tabCatalogue"
+          role="tab"
+          type="button"
+          tabindex="-1"
+          aria-selected="false"
+          aria-controls="panelCatalogue"
+          hidden
+        >
+          <svg aria-hidden="true"><use href="#icon-layers" /></svg>
+          <span class="segmented__label">Catalogue</span>
+        </button>
+      </div>
+
+      <!-- ================= Employee: create a request ================= -->
+      <section
+        class="panel"
+        id="panelEmployee"
+        role="tabpanel"
+        aria-labelledby="tabEmployee"
+        tabindex="-1"
+      >
+        <div class="layout-split">
+          <form class="card" id="requestForm" novalidate>
+            <div class="card__head">
+              <span class="card__head-icon" aria-hidden="true">
+                <svg><use href="#icon-pen" /></svg>
+              </span>
+              <span>
+                <h2 class="card__title">Create a purchase request</h2>
+                <span class="card__desc">Fields marked with * are required</span>
+              </span>
+            </div>
+
+            <div class="card__body">
+              <!-- The raiser comes from the session: nothing to type, nothing to spoof. -->
+              <div class="identity">
+                <span class="avatar avatar--sm" id="formInitials" aria-hidden="true"></span>
+                <span class="identity__text">
+                  <span class="identity__label">Raising as</span>
+                  <span class="identity__name" id="formIdentity"></span>
+                </span>
+              </div>
+
+              <div class="field">
+                <div class="field__row">
+                  <label class="field__label" for="remarks">Remarks</label>
+                  <span class="field__count" id="remarksCount">0 / 500</span>
+                </div>
+                <textarea
+                  class="textarea"
+                  id="remarks"
+                  name="remarks"
+                  maxlength="500"
+                  placeholder="Why do you need these items, and by when?"
+                ></textarea>
+              </div>
+
+              <div class="lines-group">
+                <div class="lines-group__head">
+                  <div>
+                    <h3 class="lines-group__title">Items</h3>
+                    <span class="lines-group__hint">
+                      Rates come from the catalogue and are fixed at submission
+                    </span>
+                  </div>
+                  <!-- Only shown when the catalogue could not be fetched. -->
+                  <button
+                    class="btn btn--ghost btn--sm"
+                    id="retryCatalogue"
+                    type="button"
+                    hidden
+                  >
+                    <svg aria-hidden="true"><use href="#icon-refresh" /></svg>
+                    Retry
+                  </button>
+                </div>
+
+                <div class="lines__labels" aria-hidden="true">
+                  <span>Item</span>
+                  <span>Quantity</span>
+                  <span>Amount</span>
+                  <span></span>
+                </div>
+
+                <div id="lines"></div>
+                <strong class="field__error" id="linesError" hidden></strong>
+
+                <button
+                  class="btn btn--ghost btn--sm u-mt-3"
+                  id="addLine"
+                  type="button"
+                >
+                  <svg aria-hidden="true"><use href="#icon-plus" /></svg>
+                  Add item
+                </button>
+              </div>
+
+              <div class="form-actions">
+                <button class="btn btn--primary" id="submitRequest" type="submit">
+                  <svg aria-hidden="true"><use href="#icon-send" /></svg>
+                  Submit request
+                </button>
+                <button class="btn btn--subtle" id="resetRequest" type="reset">
+                  Clear form
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <aside class="card card--sticky" aria-label="Request summary">
+            <div class="card__head">
+              <span class="card__head-icon" aria-hidden="true">
+                <svg><use href="#icon-layers" /></svg>
+              </span>
+              <span>
+                <h2 class="card__title">Summary</h2>
+                <span class="card__desc">Updates as you edit</span>
+              </span>
+            </div>
+            <div class="card__body">
+              <div class="summary">
+                <div class="summary__row">
+                  <span class="summary__label">Line items</span>
+                  <span class="summary__value num" id="summaryLines">0</span>
+                </div>
+                <div class="summary__row">
+                  <span class="summary__label">Total units</span>
+                  <span class="summary__value num" id="summaryUnits">0</span>
+                </div>
+                <div class="summary__row summary__row--total">
+                  <span class="summary__label">Estimated total</span>
+                  <span class="summary__value money" id="summaryTotal">&#8377;0.00</span>
+                </div>
+              </div>
+              <p class="card__desc">
+                Totals are recalculated on the server from catalogue rates when
+                you submit, so the stored amount is always authoritative.
+              </p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ================= Manager: approvals ================= -->
+      <section
+        class="panel"
+        id="panelManager"
+        role="tabpanel"
+        aria-labelledby="tabManager"
+        tabindex="-1"
+        hidden
+      >
+        <div class="stats">
+          <div class="stat">
+            <div class="stat__label">
+              <svg width="12" height="12" aria-hidden="true"><use href="#icon-layers" /></svg>
+              Total
+            </div>
+            <div class="stat__value num" id="statTotal">0</div>
+          </div>
+          <div class="stat stat--pending">
+            <div class="stat__label">
+              <svg width="12" height="12" aria-hidden="true"><use href="#icon-clock" /></svg>
+              Pending
+            </div>
+            <div class="stat__value num" id="statPending">0</div>
+          </div>
+          <div class="stat stat--approved">
+            <div class="stat__label">
+              <svg width="12" height="12" aria-hidden="true"><use href="#icon-check" /></svg>
+              Approved
+            </div>
+            <div class="stat__value num" id="statApproved">0</div>
+          </div>
+          <div class="stat stat--rejected">
+            <div class="stat__label">
+              <svg width="12" height="12" aria-hidden="true"><use href="#icon-x" /></svg>
+              Rejected
+            </div>
+            <div class="stat__value num" id="statRejected">0</div>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="filters" id="filters" role="group" aria-label="Filter by status">
+            <button class="chip" type="button" data-status="all" aria-pressed="true">
+              All <span class="chip__count num" data-count="all">0</span>
+            </button>
+            <button class="chip" type="button" data-status="Pending" aria-pressed="false">
+              Pending <span class="chip__count num" data-count="Pending">0</span>
+            </button>
+            <button class="chip" type="button" data-status="Approved" aria-pressed="false">
+              Approved <span class="chip__count num" data-count="Approved">0</span>
+            </button>
+            <button class="chip" type="button" data-status="Rejected" aria-pressed="false">
+              Rejected <span class="chip__count num" data-count="Rejected">0</span>
+            </button>
+          </div>
+          <span class="toolbar__spacer"></span>
+
+          <div class="search">
+            <svg class="search__icon" aria-hidden="true"><use href="#icon-search" /></svg>
+            <input
+              class="input search__input"
+              id="searchRequests"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              maxlength="120"
+              placeholder="Search ref, name, item, remarks"
+              aria-label="Search requests"
+            />
+            <button
+              class="search__clear"
+              id="clearSearch"
+              type="button"
+              aria-label="Clear search"
+              hidden
+            >
+              <svg aria-hidden="true"><use href="#icon-x" /></svg>
+            </button>
+          </div>
+
+          <button class="btn btn--ghost btn--sm" id="exportCsv" type="button">
+            <svg aria-hidden="true"><use href="#icon-download" /></svg>
+            Export
+          </button>
+          <button class="btn btn--ghost btn--sm" id="refreshRequests" type="button">
+            <svg aria-hidden="true"><use href="#icon-refresh" /></svg>
+            Refresh
+          </button>
+
+          <!-- Shown only once the table collapses and the sortable headers go. -->
+          <label class="sort-select">
+            <span class="sr-only">Sort requests by</span>
+            <select class="select sort-select__input" id="sortRequests">
+              <option value="request_date:desc">Newest first</option>
+              <option value="request_date:asc">Oldest first</option>
+              <option value="total_amount:desc">Amount, high to low</option>
+              <option value="total_amount:asc">Amount, low to high</option>
+              <option value="employee_name:asc">Employee, A to Z</option>
+              <option value="employee_name:desc">Employee, Z to A</option>
+              <option value="item_count:desc">Most items</option>
+              <option value="item_count:asc">Fewest items</option>
+              <option value="status:asc">Status, A to Z</option>
+              <option value="status:desc">Status, Z to A</option>
+              <option value="id:desc">Reference, high to low</option>
+              <option value="id:asc">Reference, low to high</option>
+            </select>
+          </label>
+        </div>
+
+        <p class="toolbar__meta" id="requestsMeta" aria-live="polite"></p>
+
+        <div class="skeleton-list" id="requestsLoading" hidden>
+          <div class="skeleton skeleton-row"></div>
+          <div class="skeleton skeleton-row"></div>
+          <div class="skeleton skeleton-row"></div>
+        </div>
+
+        <div class="empty" id="requestsEmpty" hidden>
+          <div class="empty__icon" aria-hidden="true">
+            <svg><use href="#icon-inbox" /></svg>
+          </div>
+          <h3 class="empty__title" id="requestsEmptyTitle">No requests yet</h3>
+          <p class="empty__text" id="requestsEmptyText">
+            Once someone submits a purchase request it will appear here for
+            review.
+          </p>
+        </div>
+
+        <div class="table-wrap" id="requestsTableWrap" hidden>
+          <table class="table">
+            <caption class="sr-only">
+              Purchase requests, newest first
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col" class="is-sortable" data-sort="id" aria-sort="none">
+                  <button class="th-sort" type="button">
+                    Ref
+                    <svg class="th-sort__arrow" aria-hidden="true"><use href="#icon-arrow-up" /></svg>
+                  </button>
+                </th>
+                <th scope="col" class="is-sortable" data-sort="employee_name" aria-sort="none">
+                  <button class="th-sort" type="button">
+                    Employee
+                    <svg class="th-sort__arrow" aria-hidden="true"><use href="#icon-arrow-up" /></svg>
+                  </button>
+                </th>
+                <th scope="col" class="is-sortable" data-sort="request_date" aria-sort="none">
+                  <button class="th-sort" type="button">
+                    Raised
+                    <svg class="th-sort__arrow" aria-hidden="true"><use href="#icon-arrow-up" /></svg>
+                  </button>
+                </th>
+                <th scope="col" class="is-sortable" data-sort="item_count" aria-sort="none">
+                  <button class="th-sort" type="button">
+                    Items
+                    <svg class="th-sort__arrow" aria-hidden="true"><use href="#icon-arrow-up" /></svg>
+                  </button>
+                </th>
+                <th scope="col" class="col-amount is-sortable" data-sort="total_amount" aria-sort="none">
+                  <button class="th-sort" type="button">
+                    Amount
+                    <svg class="th-sort__arrow" aria-hidden="true"><use href="#icon-arrow-up" /></svg>
+                  </button>
+                </th>
+                <th scope="col" class="is-sortable" data-sort="status" aria-sort="none">
+                  <button class="th-sort" type="button">
+                    Status
+                    <svg class="th-sort__arrow" aria-hidden="true"><use href="#icon-arrow-up" /></svg>
+                  </button>
+                </th>
+                <th scope="col"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="requestsBody"></tbody>
+          </table>
+        </div>
+      </section>
+      <!-- ================= Approver: catalogue ================= -->
+      <section
+        class="panel"
+        id="panelCatalogue"
+        role="tabpanel"
+        aria-labelledby="tabCatalogue"
+        tabindex="-1"
+        hidden
+      >
+        <div class="toolbar">
+          <h2 class="panel__title">Item catalogue</h2>
+          <span class="toolbar__spacer"></span>
+          <button class="btn btn--primary btn--sm" id="addItem" type="button">
+            <svg aria-hidden="true"><use href="#icon-plus" /></svg>
+            Add item
+          </button>
+          <button class="btn btn--ghost btn--sm" id="refreshItems" type="button">
+            <svg aria-hidden="true"><use href="#icon-refresh" /></svg>
+            Refresh
+          </button>
+        </div>
+
+        <p class="toolbar__meta" id="catalogueMeta" aria-live="polite"></p>
+
+        <div class="empty" id="catalogueEmpty" hidden>
+          <div class="empty__icon" aria-hidden="true">
+            <svg><use href="#icon-layers" /></svg>
+          </div>
+          <h3 class="empty__title">No items yet</h3>
+          <p class="empty__text">
+            Add the things people are allowed to request. Rates are copied onto
+            each request at submission, so editing one later never rewrites a
+            request that already exists.
+          </p>
+        </div>
+
+        <div class="table-wrap" id="catalogueTableWrap" hidden>
+          <table class="table">
+            <caption class="sr-only">Catalogue items, by name</caption>
+            <thead>
+              <tr>
+                <th scope="col">Item</th>
+                <th scope="col" class="col-amount">Rate</th>
+                <th scope="col">Status</th>
+                <th scope="col"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="catalogueBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer__inner">
+        <span>Purchase Request &amp; Approval System</span>
+        <span class="footer__spacer"></span>
+        <ul class="footer__list">
+          <li>Flask &middot; SQLAlchemy &middot; SQLite</li>
+          <li>Totals computed server-side</li>
+        </ul>
+      </div>
+    </footer>
+
+    <!-- Request detail dialog -->
+    <div
+      class="modal"
+      id="detailModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="detailTitle"
+      hidden
+    >
+      <div class="modal__card">
+        <div class="modal__head">
+          <span class="modal__title" id="detailTitle">
+            Request details
+            <span class="modal__sub" id="detailSubtitle"></span>
+          </span>
+          <button class="modal__close" type="button" data-close-modal aria-label="Close dialog">
+            <svg aria-hidden="true"><use href="#icon-x" /></svg>
+          </button>
+        </div>
+        <div class="modal__body" id="detailBody"></div>
+        <div class="modal__foot">
+          <button class="btn btn--subtle" type="button" data-close-modal>Close</button>
+        </div>
       </div>
     </div>
 
-    <script src="{{ url_for('static', filename='app.js') }}"></script>
+    <!-- Approve / reject dialog, replacing window.prompt -->
+    <div
+      class="modal"
+      id="decisionModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="decisionTitle"
+      hidden
+    >
+      <form class="modal__card modal__card--sm" id="decisionForm" novalidate>
+        <div class="modal__head">
+          <span class="modal__title" id="decisionTitle">Approve request</span>
+          <button class="modal__close" type="button" data-close-modal aria-label="Close dialog">
+            <svg aria-hidden="true"><use href="#icon-x" /></svg>
+          </button>
+        </div>
+        <div class="modal__body">
+          <p class="card__desc u-mb-5" id="decisionSummary"></p>
+
+          <div class="identity">
+            <span class="avatar avatar--sm" id="decisionInitials" aria-hidden="true"></span>
+            <span class="identity__text">
+              <span class="identity__label">Deciding as</span>
+              <span class="identity__name" id="decisionIdentity"></span>
+            </span>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="decisionRemarks">
+              Decision note
+            </label>
+            <textarea
+              class="textarea"
+              id="decisionRemarks"
+              maxlength="500"
+              aria-describedby="decisionRemarksHint"
+              placeholder="Optional note recorded with your decision"
+            ></textarea>
+            <span class="field__count field__hint" id="decisionRemarksHint">
+              Stored alongside the request. The employee's own remarks are
+              kept as written.
+            </span>
+          </div>
+        </div>
+        <div class="modal__foot">
+          <button class="btn btn--subtle" type="button" data-close-modal>Cancel</button>
+          <button class="btn btn--primary" id="decisionConfirm" type="submit">
+            <svg aria-hidden="true"><use href="#icon-check" /></svg>
+            <span id="decisionConfirmLabel">Approve</span>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Add or edit a catalogue item -->
+    <div
+      class="modal"
+      id="itemModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="itemTitle"
+      hidden
+    >
+      <form class="modal__card modal__card--sm" id="itemForm" novalidate>
+        <div class="modal__head">
+          <span class="modal__title" id="itemTitle">Add item</span>
+          <button class="modal__close" type="button" data-close-modal aria-label="Close dialog">
+            <svg aria-hidden="true"><use href="#icon-x" /></svg>
+          </button>
+        </div>
+        <div class="modal__body">
+          <div class="field">
+            <label class="field__label" for="itemName">
+              Name<span class="req" aria-hidden="true">*</span>
+            </label>
+            <input class="input" id="itemName" type="text" maxlength="200" />
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="itemRate">
+              Rate<span class="req" aria-hidden="true">*</span>
+            </label>
+            <input
+              class="input num"
+              id="itemRate"
+              type="number"
+              min="0"
+              max="10000000"
+              step="0.01"
+              inputmode="decimal"
+            />
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="itemDescription">Description</label>
+            <input
+              class="input"
+              id="itemDescription"
+              type="text"
+              maxlength="500"
+              placeholder="Model, size or any detail worth recording"
+            />
+          </div>
+
+          <strong class="field__error field__error--block" id="itemError" hidden></strong>
+        </div>
+        <div class="modal__foot">
+          <button class="btn btn--subtle" type="button" data-close-modal>Cancel</button>
+          <button class="btn btn--primary" id="itemConfirm" type="submit">
+            <svg aria-hidden="true"><use href="#icon-check" /></svg>
+            <span id="itemConfirmLabel">Add item</span>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Change password -->
+    <div
+      class="modal"
+      id="passwordModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="passwordTitle"
+      hidden
+    >
+      <form class="modal__card modal__card--sm" id="passwordForm" novalidate>
+        <div class="modal__head">
+          <span class="modal__title" id="passwordTitle">Change password</span>
+          <button class="modal__close" type="button" data-close-modal aria-label="Close dialog">
+            <svg aria-hidden="true"><use href="#icon-x" /></svg>
+          </button>
+        </div>
+        <div class="modal__body">
+          <div class="field">
+            <label class="field__label" for="currentPassword">
+              Current password<span class="req" aria-hidden="true">*</span>
+            </label>
+            <input
+              class="input"
+              id="currentPassword"
+              type="password"
+              maxlength="1024"
+              autocomplete="current-password"
+            />
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="newPassword">
+              New password<span class="req" aria-hidden="true">*</span>
+            </label>
+            <input
+              class="input"
+              id="newPassword"
+              type="password"
+              maxlength="1024"
+              autocomplete="new-password"
+              aria-describedby="passwordHint"
+            />
+            <span class="field__count field__hint" id="passwordHint"></span>
+          </div>
+
+          <strong class="field__error field__error--block" id="passwordError" hidden></strong>
+        </div>
+        <div class="modal__foot">
+          <button class="btn btn--subtle" type="button" data-close-modal>Cancel</button>
+          <button class="btn btn--primary" id="passwordConfirm" type="submit">
+            <svg aria-hidden="true"><use href="#icon-check" /></svg>
+            Update password
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+    <!-- One definition of a line-item row, cloned by the script. -->
+    <template id="lineTemplate">
+      <div class="line">
+        <span class="line__label">Item</span>
+        <select class="select line__select" aria-label="Item">
+          <option value="">Select an item</option>
+        </select>
+        <span class="line__label">Quantity</span>
+        <input
+          class="input line__qty num"
+          type="number"
+          min="1"
+          max="1000000"
+          step="1"
+          value="1"
+          inputmode="numeric"
+          aria-label="Quantity"
+        />
+        <span class="line__amount line__amount--empty">&mdash;</span>
+        <button class="btn btn--icon line__remove" type="button" aria-label="Remove item">
+          <svg aria-hidden="true"><use href="#icon-trash" /></svg>
+        </button>
+      </div>
+    </template>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
   </body>
 </html>

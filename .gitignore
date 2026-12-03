@@ -12,6 +12,11 @@ ENV/
 instance/
 .webassets-cache
 
+# Test tooling
+.pytest_cache/
+.coverage
+htmlcov/
+
 # Database
 *.db
 *.sqlite
